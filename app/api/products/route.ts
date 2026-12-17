@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { createUntypedServerSupabaseClient } from "@/lib/supabase-server";
 import { AuditLogger } from "@/lib/auditLogger";
 import type { Database } from "@/types/database";
 
 type ProductUpdate = Database["public"]["Tables"]["products"]["Update"];
-type SupabaseClient = ReturnType<typeof createServerClient>;
+type SupabaseClient = Awaited<ReturnType<typeof createUntypedServerSupabaseClient>>;
 
 interface CategoryRow {
   id: string;
@@ -113,24 +112,7 @@ function parseOptionalTimestamp(value: unknown): {
 }
 
 async function createApiSupabaseClient() {
-  const cookieStore = await cookies();
-
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        },
-      },
-    },
-  );
+  return createUntypedServerSupabaseClient();
 }
 
 function createPublicSupabaseClient() {
@@ -1065,7 +1047,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     const serviceRoleClient = createServiceRoleSupabaseClient();
-    const mutationClient = serviceRoleClient || authClient;
+    const mutationClient = (serviceRoleClient || authClient) as SupabaseClient;
 
     const { data: productData, error: productError } = await mutationClient
       .from("products")

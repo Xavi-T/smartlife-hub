@@ -32,12 +32,12 @@ export async function GET() {
     }
 
     const sb = createAdminDashboardClient();
+    const COMPLETED_STATUSES = new Set(["delivered", "completed"]);
+
     // Query order_items joined with products and orders
-    // Only count delivered orders for actual sales
-    const { data: topProducts, error } = await sb
-      .from("order_items")
-      .select(
-        `
+    // Only count delivered/completed orders for actual sales
+    const { data: rawTopProducts, error } = await sb.from("order_items").select(
+      `
         product_id,
         quantity,
         unit_price,
@@ -52,10 +52,13 @@ export async function GET() {
           status
         )
       `,
-      )
-      .eq("orders.status", "delivered");
+    );
 
     if (error) throw error;
+
+    const topProducts = (rawTopProducts || []).filter((item: any) =>
+      COMPLETED_STATUSES.has(String(item.orders?.status)),
+    );
 
     // Group by product and calculate totals
     const productStats = new Map<

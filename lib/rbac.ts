@@ -9,6 +9,7 @@ const RECOVERY_ADMIN_EMAILS = ["admin@smartlife.com"];
 export const EMPLOYEE_ALLOWED_ADMIN_PATHS = [
   "/admin/quick-sales",
   "/admin/orders",
+  "/admin/nutrition",
 ];
 
 export function normalizeRole(value: unknown): AppRole | null {

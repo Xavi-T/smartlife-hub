@@ -31,6 +31,9 @@ import {
   HistoryOutlined,
   AuditOutlined,
   DownOutlined,
+  MedicineBoxOutlined,
+  CalendarOutlined,
+  FileTextOutlined,
 } from "@ant-design/icons";
 import { Toaster } from "sonner";
 import { toast } from "sonner";
@@ -65,6 +68,29 @@ const menuItems: MenuProps["items"] = [
     key: "/admin",
     icon: <DashboardOutlined />,
     label: "Tổng quan",
+  },
+  {
+    type: "divider",
+  },
+  {
+    key: "nutrition",
+    label: "Tư vấn Dinh dưỡng",
+    type: "group",
+  },
+  {
+    key: "/admin/nutrition",
+    icon: <MedicineBoxOutlined />,
+    label: "Hồ sơ dinh dưỡng",
+  },
+  {
+    key: "/admin/nutrition/follow-ups",
+    icon: <CalendarOutlined />,
+    label: "Lịch hẹn tái khám",
+  },
+  {
+    key: "/admin/nutrition/templates",
+    icon: <FileTextOutlined />,
+    label: "Mẫu tư vấn nhanh",
   },
   {
     type: "divider",
@@ -244,6 +270,29 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         icon: <ShoppingCartOutlined />,
         label: "Đơn hàng",
       },
+      {
+        type: "divider",
+      },
+      {
+        key: "nutrition",
+        label: "Tư vấn Dinh dưỡng",
+        type: "group",
+      },
+      {
+        key: "/admin/nutrition",
+        icon: <MedicineBoxOutlined />,
+        label: "Hồ sơ dinh dưỡng",
+      },
+      {
+        key: "/admin/nutrition/follow-ups",
+        icon: <CalendarOutlined />,
+        label: "Lịch hẹn tái khám",
+      },
+      {
+        key: "/admin/nutrition/templates",
+        icon: <FileTextOutlined />,
+        label: "Mẫu tư vấn nhanh",
+      },
     ] as MenuProps["items"];
   }, [currentUserRole]);
 
@@ -312,6 +361,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       "stock-history": "Lịch sử kho",
       "audit-logs": "Nhật ký hoạt động",
       users: "Quản lý users",
+      nutrition: "Tư vấn Dinh dưỡng",
+      patients: "Hồ sơ khách hàng",
+      "follow-ups": "Lịch hẹn tái khám",
+      templates: "Mẫu tư vấn nhanh",
     };
 
     return pathSegments.map((segment, index) => {

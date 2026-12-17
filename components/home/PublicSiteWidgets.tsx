@@ -7,7 +7,10 @@ import { FloatingChatButtons } from "@/components/home/FloatingChatButtons";
 export function PublicSiteWidgets() {
   const pathname = usePathname();
   const isHidden =
-    pathname.startsWith("/admin") || pathname.startsWith("/login");
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/tu-van") ||
+    pathname.startsWith("/tuvan");
 
   if (isHidden) return null;
 

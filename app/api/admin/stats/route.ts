@@ -50,17 +50,22 @@ export async function GET() {
     const firstDayThisMonthISO = firstDayThisMonth.toISOString();
     const firstDayLastMonthISO = firstDayLastMonth.toISOString();
 
-    // 1. Tổng doanh thu từ đơn hàng "delivered"
-    const { data: revenueData, error: revenueError } = await sb
+    const COMPLETED_STATUSES = new Set(["delivered", "completed"]);
+
+    // 1. Tổng doanh thu từ đơn hàng đã hoàn thành ("delivered" hoặc "completed")
+    const { data: allOrdersData, error: revenueError } = await sb
       .from("orders")
-      .select("total_amount")
-      .eq("status", "delivered");
+      .select("total_amount, status, created_at");
 
     if (revenueError) throw revenueError;
 
-    const deliveredRevenueRows = (revenueData || []) as Array<{
-      total_amount: number;
-    }>;
+    const deliveredRevenueRows = (
+      (allOrdersData || []) as Array<{
+        total_amount: number;
+        status: string;
+        created_at: string;
+      }>
+    ).filter((order) => COMPLETED_STATUSES.has(String(order.status)));
 
     const totalRevenue = deliveredRevenueRows.reduce(
       (sum, order) => sum + Number(order.total_amount),
@@ -83,7 +88,9 @@ export async function GET() {
 
     const totalProfit =
       profitData
-        ?.filter((item: any) => item.orders.status === "delivered")
+        ?.filter((item: any) =>
+          COMPLETED_STATUSES.has(String(item.orders?.status)),
+        )
         .reduce((sum, item: any) => {
           const profit =
             (Number(item.unit_price) - Number(item.products.cost_price)) *
@@ -92,41 +99,18 @@ export async function GET() {
         }, 0) || 0;
 
     // 3. Doanh thu tháng này
-    const { data: thisMonthData, error: thisMonthError } = await sb
-      .from("orders")
-      .select("total_amount")
-      .eq("status", "delivered")
-      .gte("created_at", firstDayThisMonthISO);
-
-    if (thisMonthError) throw thisMonthError;
-
-    const thisMonthRevenueRows = (thisMonthData || []) as Array<{
-      total_amount: number;
-    }>;
-
-    const monthlyRevenue = thisMonthRevenueRows.reduce(
-      (sum, order) => sum + Number(order.total_amount),
-      0,
-    );
+    const monthlyRevenue = deliveredRevenueRows
+      .filter((order) => order.created_at >= firstDayThisMonthISO)
+      .reduce((sum, order) => sum + Number(order.total_amount), 0);
 
     // 4. Doanh thu tháng trước
-    const { data: lastMonthData, error: lastMonthError } = await sb
-      .from("orders")
-      .select("total_amount")
-      .eq("status", "delivered")
-      .gte("created_at", firstDayLastMonthISO)
-      .lt("created_at", firstDayThisMonthISO);
-
-    if (lastMonthError) throw lastMonthError;
-
-    const lastMonthRevenueRows = (lastMonthData || []) as Array<{
-      total_amount: number;
-    }>;
-
-    const previousMonthRevenue = lastMonthRevenueRows.reduce(
-      (sum, order) => sum + Number(order.total_amount),
-      0,
-    );
+    const previousMonthRevenue = deliveredRevenueRows
+      .filter(
+        (order) =>
+          order.created_at >= firstDayLastMonthISO &&
+          order.created_at < firstDayThisMonthISO,
+      )
+      .reduce((sum, order) => sum + Number(order.total_amount), 0);
 
     // 5. Tỷ lệ tăng trưởng
     const growthRate =

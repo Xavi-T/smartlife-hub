@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createUntypedServerSupabaseClient } from "@/lib/supabase-server";
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -8,24 +7,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 async function createApiSupabaseClient() {
-  const cookieStore = await cookies();
-
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        },
-      },
-    },
-  );
+  return createUntypedServerSupabaseClient();
 }
 
 function slugify(value: string): string {

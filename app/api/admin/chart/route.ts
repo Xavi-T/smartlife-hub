@@ -45,20 +45,23 @@ export async function GET() {
 
     const startDate = sevenDaysAgo.toISOString().split("T")[0];
 
+    const COMPLETED_STATUSES = new Set(["delivered", "completed"]);
+
     const { data: ordersData, error } = await sb
       .from("orders")
       .select("created_at, total_amount, status")
-      .eq("status", "delivered")
       .gte("created_at", startDate)
       .order("created_at", { ascending: true });
 
     if (error) throw error;
 
-    const orders = (ordersData || []) as Array<{
-      created_at: string;
-      total_amount: number;
-      status: string;
-    }>;
+    const orders = (
+      (ordersData || []) as Array<{
+        created_at: string;
+        total_amount: number;
+        status: string;
+      }>
+    ).filter((order) => COMPLETED_STATUSES.has(String(order.status)));
 
     // Group by date và tính tổng
     const chartData: { [key: string]: ChartData } = {};

@@ -20,4 +20,9 @@ export const APP_CONFIG = {
     tiktok: "https://www.tiktok.com/@smartlife_hub_",
     instagram: "https://instagram.com/smartlifehub.work",
   },
+  nutritionDoctor: {
+    phone: "0983 982 601",
+    phoneRaw: "0983982601",
+    zalo: "https://zalo.me/0983982601",
+  },
 };
